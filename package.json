@@ -1,0 +1,29 @@
+{
+  "name": "crowd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild main.ts --bundle --minify --outfile=dist/app.js && cp index.html style.css dist/",
+    "start": "npm run build && python3 -m http.server 4200 -d dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@types/luxon": "^3.7.6",
+    "chart.js": "^4.6.3",
+    "esbuild": "^0.28.2",
+    "luxon": "^3.7.2",
+    "prettier": "^3.10.3",
+    "rxjs": "^7.8.2",
+    "socket.io-client": "^4.8.4",
+    "typescript": "5.9"
+  }
+}

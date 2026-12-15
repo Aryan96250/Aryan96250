@@ -1,0 +1,297 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f8fa;
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  color: #18282b;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #dae3e5;
+  border-radius: 7px;
+  background: white;
+  padding: 9px 13px;
+  cursor: pointer;
+  max-width: 100%;
+}
+button:hover {
+  background: #def4f1;
+  color: #124944;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+section,
+aside {
+  background:
+    linear-gradient(55deg, transparent 45%, #55d7c817 45.1%, transparent 45.3%),
+    linear-gradient(
+      125deg,
+      transparent 60%,
+      #55d7c81c 60.1%,
+      transparent 60.3%
+    ),
+    radial-gradient(ellipse at 80% 65%, #0c6362, #1f292b 72%);
+  color: white;
+}
+section {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+form {
+  background: white;
+  color: #172928;
+  padding: clamp(24px, 5vw, 48px);
+  border-radius: 20px;
+  width: min(100%, 440px);
+  box-shadow: 0 25px 70px #001e2144;
+}
+form strong,
+.online {
+  color: #06756f;
+}
+label {
+  display: block;
+  margin-top: 22px;
+  font-weight: bold;
+}
+form input,
+.primary {
+  width: 100%;
+  padding: 14px;
+  margin-top: 6px;
+  font-weight: 400;
+  cursor: text;
+}
+.primary {
+  background: #087773;
+  color: white;
+  cursor: pointer;
+}
+.pass {
+  position: relative;
+}
+.pass input {
+  padding-right: 72px;
+}
+.pass button {
+  position: absolute;
+  right: 6px;
+  top: 12px;
+  border: none;
+  color: #06756f;
+}
+[role="alert"] {
+  color: #ad3434;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 215px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+aside strong {
+  font-size: 22px;
+  letter-spacing: -0.7px;
+  margin: 0 12px 28px;
+}
+aside button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 14px;
+}
+.active {
+  background: #ffffff38;
+  box-shadow: inset 3px 0 #a9fff3;
+}
+.logout {
+  margin-top: auto;
+}
+main {
+  margin-left: 215px;
+}
+header,
+.toolbar,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+header {
+  background: white;
+  padding: 14px 24px;
+  position: relative;
+}
+header strong {
+  font-size: 17px;
+  border-right: 1px solid #ddd;
+  padding-right: 22px;
+}
+header small,
+footer button:first-child {
+  margin-left: auto;
+}
+.body {
+  padding: 24px;
+  max-width: 1600px;
+  margin: auto;
+}
+.toolbar h2 {
+  margin: 0 auto 0 0;
+}
+.body > small {
+  display: block;
+  margin: 7px 0 18px;
+}
+small {
+  color: #647377;
+}
+h3 {
+  margin: 22px 0 11px;
+}
+h1 {
+  line-height: 1.22;
+  margin: 14px 0;
+}
+article {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 4px #1732340c;
+  min-width: 0;
+}
+.stats,
+.charts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.charts {
+  grid-template-columns: minmax(220px, 1fr) 2.6fr;
+}
+.plot {
+  height: 244px;
+  margin-top: 14px;
+  position: relative;
+}
+.panel {
+  position: absolute;
+  top: 100%;
+  right: 15px;
+  z-index: 5;
+  max-height: 60vh;
+  overflow: auto;
+  box-shadow: 0 10px 30px #16393826;
+}
+.table {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+td,
+th {
+  padding: 16px;
+  border-bottom: 1px solid #edf1f3;
+}
+th {
+  background: #f6f9fa;
+}
+footer {
+  margin-top: 18px;
+}
+@media (max-width: 900px) {
+  aside {
+    position: static;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  aside strong {
+    margin: 0 auto 0 0;
+    font-size: 16px;
+  }
+  .logout {
+    margin: 0;
+  }
+  aside button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  main {
+    margin: 0;
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .body,
+  header,
+  article {
+    padding: 14px;
+  }
+}
+@media (max-width: 600px) {
+  aside strong,
+  header strong {
+    display: none;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  .stats article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .stats h1 {
+    font-size: 21px;
+    margin: 0;
+    grid-row: span 2;
+    grid-column: 2;
+  }
+  .toolbar,
+  header,
+  aside {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  header small {
+    margin: 0;
+  }
+  select {
+    max-width: 45%;
+  }
+  button,
+  input,
+  select {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .toolbar h2 {
+    font-size: 16px;
+  }
+  .plot {
+    height: 210px;
+  }
+}

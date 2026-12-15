@@ -1,62 +1,21 @@
-<div align="center">
+# Crowd Solutions
 
-# Aryan Chauhan
+Angular 21 single-page venue dashboard with Chart.js, Luxon and Socket.IO.
 
-### Software Developer · Frontend & AI-powered Web Applications
+## Run
 
-Building responsive, accessible and maintainable web experiences with Angular, TypeScript and modern JavaScript.
+Use Node 22.12+ or Node 24 and Python 3. Run `npm ci` followed by `npm start`. Open http://localhost:4200 and sign in using an assigned staging account. Credentials are never included in the repository. The JWT stays in memory and a reload requires a new login.
 
-[GitHub](https://github.com/Aryan96250) · [LinkedIn](https://www.linkedin.com/in/chauhan-3a11b6286) · [Email](mailto:aryan96250@gmail.com)
+## Deploy
 
-</div>
+Run `npm run build` and serve the contents of dist over HTTPS. On Netlify or Vercel choose a static project with build command npm run build and output directory dist. The browser needs access to the Kloudspot staging origin, including WebSockets.
 
----
+## Data flow
 
-## About
+The authenticated site list supplies IDs and IANA time zones. Reports cover local midnight through the selected day's end or the current moment. Comparisons use the equivalent interval one calendar day earlier. A request generation counter prevents old results from replacing newer selections. Crowd Entries requests ten visits per page.
 
-I'm a software developer based in India, focused on frontend engineering and building practical web and mobile experiences. I enjoy turning product requirements into clean interfaces, reusable components and reliable user flows.
+The occupancy graph displays hourly averages. Until a site total arrives the first card explicitly displays the most recent hourly average. Zone or floor updates are displayed separately to avoid treating partial counts as venue totals. The alerts panel retains the last twelve matching events. Gender is shown only if provided. Missing values are never inferred from visitor names.
 
-- **Current focus:** Angular, TypeScript, frontend architecture and AI-enabled product experiences.
-- **Experience:** Professional software development since November 2023.
-- **Education:** Bachelor of Computer Applications (BCA), 2023.
-- **Interests:** Performance, responsive UI, API integrations, testing and developer experience.
+## Verification
 
-## Tech stack
-
-**Frontend:** Angular, Vue.js, React, Ionic, React Native, TypeScript, JavaScript, HTML, CSS, SCSS
-
-**UI:** Tailwind CSS, Bootstrap, Angular Material
-
-**Backend & data:** Node.js, Express, MongoDB, SQL
-
-**Integrations & tooling:** REST APIs, RxJS, Firebase, Stripe, Cypress, Git, GitHub
-
-## Selected projects
-
-| Project | What it is | Stack |
-| --- | --- | --- |
-| [Campused AI](https://github.com/Aryan96250/campused-frontend) | AI-assisted study product frontend for exam preparation workflows | Angular 19, TypeScript, RxJS |
-| [Narrawise](https://github.com/Aryan96250/Narrawise-frontend) | AI chat interface with conversation UI and model selection concepts | Angular 19, TypeScript, RxJS |
-| [Portfolio](https://github.com/Aryan96250/AryanPortfolio) | Personal portfolio website | React 19, TypeScript, Vite, Tailwind CSS |
-| [RAVEN.AI](https://github.com/Aryan96250/RAVEN.AI) | Private application repository | Angular |
-
-## What I care about
-
-- Reusable components and maintainable frontend architecture
-- Fast, responsive interfaces and thoughtful UX
-- Clear API boundaries and reliable error handling
-- Testing important user journeys
-- Continuous learning and practical engineering
-
-## Connect
-
-I'm open to connecting with developers, teams and people building useful products.
-
-- LinkedIn: [chauhan-3a11b6286](https://www.linkedin.com/in/chauhan-3a11b6286)
-- Email: [aryan96250@gmail.com](mailto:aryan96250@gmail.com)
-
----
-
-<div align="center">
-  <sub>Thanks for visiting my profile.</sub>
-</div>
+Check sign-in and password visibility, change date and venue, inspect both charts, open Alerts, then Crowd Entries and sign out. An empty date can return zeros and no visits. Socket events depend on staging activity. No simulation endpoints are used.
