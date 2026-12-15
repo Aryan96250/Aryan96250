@@ -278,7 +278,7 @@ class Dashboard {
       },
       body: JSON.stringify(data),
       signal: path.startsWith("analytics/")
-        ? AbortSignal.any([this.requests.signal, AbortSignal.timeout(45000)])
+        ? this.requests.signal
         : AbortSignal.timeout(45000),
     });
     if (!res.ok) {
@@ -470,8 +470,17 @@ class Dashboard {
                 if (i === 0)
                   this.plot("occ", data.buckets, ["avg"], ["Occupancy"]);
               }
-            } catch {
-              if (id === this.seq) this.error += key + " unavailable. ";
+            } catch (e) {
+              if (id !== this.seq) return;
+              if (this.requests.signal.aborted) {
+                this.error = "Loading stopped. Select Refresh to try again.";
+              } else {
+                const reason =
+                  e instanceof Error && e.message.startsWith("Request failed")
+                    ? e.message
+                    : "No usable response. Please retry.";
+                this.error += key + " — " + reason + " ";
+              }
             } finally {
               if (id === this.seq) {
                 this.pending.delete(key);
@@ -502,7 +511,9 @@ class Dashboard {
       }
     } catch (e) {
       if (id === this.seq)
-        this.error = "Unable to load venue data. " + String(e);
+        this.error = this.requests.signal.aborted
+          ? "Loading stopped. Select Refresh to try again."
+          : "Unable to load venue data. " + String(e);
     } finally {
       clearTimeout(timer);
       if (id === this.seq) {
