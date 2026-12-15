@@ -295,3 +295,4 @@ footer {
     height: 210px;
   }
 }
+.plot { min-width: 0; width: 100%; overflow: hidden; } .plot canvas { max-width:100%; }

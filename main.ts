@@ -95,7 +95,17 @@ type Site = { siteId: string; name: string; timezone: string };
             >{{ site.timezone }} · {{ date === today ? "Today" : date }}</small
           >
           @if (busy) {
-            <p role="status">Loading venue data…</p>
+            <p role="status">
+              {{
+                entries
+                  ? "Loading visits…"
+                  : "Loading venue data… " + (4 - pending.size) + "/4"
+              }}
+              @if (slow) {
+                The server is taking longer than usual.
+                <button (click)="stop()">Stop waiting</button>
+              }
+            </p>
           }
           @if (error) {
             <p role="alert">{{ error }}</p>
@@ -133,7 +143,9 @@ type Site = { siteId: string; name: string; timezone: string };
               <article>
                 <b>Visitor distribution</b>
                 <div class="plot">
-                  @if (!total) {
+                  @if (pending.has("demographics")) {
+                    <p>Loading demographics…</p>
+                  } @else if (!total) {
                     <p>No demographic counts available</p>
                   }
                   <canvas
@@ -244,6 +256,14 @@ class Dashboard {
   count = 0;
   rows: any[] = [];
   seq = 0;
+  requests = new AbortController();
+  pending = new Set<string>();
+  comparing = new Set<number>();
+  slow = false;
+  stop() {
+    this.requests.abort();
+  }
+
   live: number | null = null;
   values: number[] = [];
   previous: number[] = [];
@@ -257,7 +277,9 @@ class Dashboard {
         ...(this.token ? { Authorization: "Bearer " + this.token } : {}),
       },
       body: JSON.stringify(data),
-      signal: AbortSignal.timeout(45000),
+      signal: path.startsWith("analytics/")
+        ? AbortSignal.any([this.requests.signal, AbortSignal.timeout(45000)])
+        : AbortSignal.timeout(45000),
     });
     if (!res.ok) {
       if (res.status === 401 && this.site) this.logout();
@@ -351,6 +373,12 @@ class Dashboard {
     this.cd.markForCheck();
   }
   clear() {
+    this.requests.abort();
+    this.requests = new AbortController();
+    this.pending.clear();
+    this.comparing.clear();
+    this.slow = false;
+
     this.charts.forEach((c) => c.destroy());
     this.charts = [];
     this.values = [];
@@ -391,6 +419,14 @@ class Dashboard {
     this.page = page;
     this.error = "";
     this.busy = true;
+    const keys = ["occupancy", "footfall", "dwell", "demographics"];
+    if (!this.entries) this.pending = new Set(keys);
+    const timer = setTimeout(() => {
+      if (this.seq === id) {
+        this.slow = true;
+        this.cd.markForCheck();
+      }
+    }, 5000);
     this.cd.detectChanges();
     const { siteId, timezone } = this.site!;
     const start = DateTime.fromISO(this.date, { zone: timezone });
@@ -416,62 +452,92 @@ class Dashboard {
         this.count = r.totalRecords;
         this.pages = Math.max(1, r.totalPages);
       } else {
-        const metrics = (day: number) =>
-          Promise.all(
-            ["occupancy", "footfall", "dwell"].map((k) => query(k, day)),
-          );
-        const [current, dem, prior] = await Promise.all([
-          metrics(0),
-          query("demographics"),
-          metrics(1).catch(() => []),
-        ]);
-        if (id !== this.seq) return;
-        const numbers = (a: any[]) => [
-          a[0]?.buckets?.at(-1)?.avg,
-          a[1]?.footfall,
-          a[2]?.avgDwellMinutes,
-        ];
-        this.values = numbers(current);
-        this.previous = numbers(prior);
-        const d = dem.buckets;
-        const sums = ["male", "female"].map((k) =>
-          d.reduce((sum: number, r: any) => sum + r[k], 0),
+        const metric = (r: any, i: number) =>
+          i === 0
+            ? r.buckets.at(-1)?.avg
+            : i === 1
+              ? r.footfall
+              : r.avgDwellMinutes;
+        // Paint each panel as soon as its own response is ready.
+        await Promise.all(
+          keys.map(async (key, i) => {
+            try {
+              const data = await query(key);
+              if (id !== this.seq) return;
+              if (i === 3) this.demographics(data.buckets);
+              else {
+                this.values[i] = metric(data, i);
+                if (i === 0)
+                  this.plot("occ", data.buckets, ["avg"], ["Occupancy"]);
+              }
+            } catch {
+              if (id === this.seq) this.error += key + " unavailable. ";
+            } finally {
+              if (id === this.seq) {
+                this.pending.delete(key);
+                this.cd.markForCheck();
+              }
+            }
+          }),
         );
-        this.total = sums[0] + sums[1];
-        this.cd.detectChanges();
-        this.plot("occ", current[0].buckets, ["avg"], ["Occupancy"]);
-        this.plot("trend", d, ["male", "female"], ["Male", "Female"]);
-        if (this.total)
-          this.charts.push(
-            new Chart(document.getElementById("pie") as HTMLCanvasElement, {
-              type: "doughnut",
-              data: {
-                labels: sums.map(
-                  (v, i) =>
-                    (i ? "Female " : "Male ") +
-                    Math.round((v / this.total) * 100) +
-                    "%",
-                ),
-                datasets: [
-                  { data: sums, backgroundColor: ["#328783", "#96dfdc"] },
-                ],
-              },
-              options: {
-                maintainAspectRatio: false,
-                plugins: { legend: { position: "bottom" } },
-              },
-            }),
-          );
+        if (id !== this.seq || this.requests.signal.aborted) return;
+        // Background comparisons never block the current report or Refresh.
+        keys.slice(0, 3).forEach((key, i) => {
+          if (this.values[i] == null) return;
+          this.comparing.add(i);
+          void query(key, 1)
+            .then((r) => {
+              if (id === this.seq) this.previous[i] = metric(r, i);
+            })
+            .catch(() => {
+              /* A missing comparison leaves the current result intact. */
+            })
+            .finally(() => {
+              if (id === this.seq) {
+                this.comparing.delete(i);
+                this.cd.markForCheck();
+              }
+            });
+        });
       }
     } catch (e) {
       if (id === this.seq)
         this.error = "Unable to load venue data. " + String(e);
     } finally {
+      clearTimeout(timer);
       if (id === this.seq) {
         this.busy = false;
         this.cd.markForCheck();
       }
     }
+  }
+  demographics(d: any[]) {
+    const sums = ["male", "female"].map((k) =>
+      d.reduce((sum: number, r: any) => sum + r[k], 0),
+    );
+    this.total = sums[0] + sums[1];
+    this.cd.detectChanges();
+
+    this.plot("trend", d, ["male", "female"], ["Male", "Female"]);
+    if (this.total)
+      this.charts.push(
+        new Chart(document.getElementById("pie") as HTMLCanvasElement, {
+          type: "doughnut",
+          data: {
+            labels: sums.map(
+              (v, i) =>
+                (i ? "Female " : "Male ") +
+                Math.round((v / this.total) * 100) +
+                "%",
+            ),
+            datasets: [{ data: sums, backgroundColor: ["#328783", "#96dfdc"] }],
+          },
+          options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } },
+          },
+        }),
+      );
   }
   plot(id: string, data: any[], fields: string[], labels: string[]) {
     this.charts.push(
@@ -504,7 +570,10 @@ class Dashboard {
   }
   format(i: number) {
     const v = i === 0 ? (this.live ?? this.values[i]) : this.values[i];
-    if (v == null) return "—";
+    if (v == null)
+      return this.pending.has(["occupancy", "footfall", "dwell"][i])
+        ? "Loading…"
+        : "—";
     const t = Math.round(v * 60);
     return i === 2
       ? Math.floor(t / 60) + "m " + (t % 60) + "s"
@@ -514,6 +583,8 @@ class Dashboard {
     const p = this.previous[i],
       v = this.values[i];
     if (!i && this.live != null) return "Site total · live";
+    if (this.comparing.has(i)) return "Comparing…";
+    if (v == null) return "";
     if (p == null || v == null) return "Comparison unavailable";
     return (
       (p ? Math.round(((v - p) * 100) / p) + "%" : v ? "+" + v : "No change") +
