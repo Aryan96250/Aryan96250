@@ -101,10 +101,6 @@ type Site = { siteId: string; name: string; timezone: string };
                   ? "Loading visits…"
                   : "Loading venue data… " + (4 - pending.size) + "/4"
               }}
-              @if (slow) {
-                The server is taking longer than usual.
-                <button (click)="stop()">Stop waiting</button>
-              }
             </p>
           }
           @if (error) {
@@ -259,11 +255,6 @@ class Dashboard {
   requests = new AbortController();
   pending = new Set<string>();
   comparing = new Set<number>();
-  slow = false;
-  stop() {
-    this.requests.abort();
-  }
-
   live: number | null = null;
   values: number[] = [];
   previous: number[] = [];
@@ -377,7 +368,6 @@ class Dashboard {
     this.requests = new AbortController();
     this.pending.clear();
     this.comparing.clear();
-    this.slow = false;
 
     this.charts.forEach((c) => c.destroy());
     this.charts = [];
@@ -421,12 +411,6 @@ class Dashboard {
     this.busy = true;
     const keys = ["occupancy", "footfall", "dwell", "demographics"];
     if (!this.entries) this.pending = new Set(keys);
-    const timer = setTimeout(() => {
-      if (this.seq === id) {
-        this.slow = true;
-        this.cd.markForCheck();
-      }
-    }, 5000);
     this.cd.detectChanges();
     const { siteId, timezone } = this.site!;
     const start = DateTime.fromISO(this.date, { zone: timezone });
@@ -515,7 +499,6 @@ class Dashboard {
           ? "Loading stopped. Select Refresh to try again."
           : "Unable to load venue data. " + String(e);
     } finally {
-      clearTimeout(timer);
       if (id === this.seq) {
         this.busy = false;
         this.cd.markForCheck();
